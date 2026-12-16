@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мониторинг пассажиропотока — Мосгортранс</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">🚌</div>
+                <div>
+                    <h1>МОСГОРТРАНС</h1>
+                    <p>Система мониторинга пассажиропотока • 2026</p>
+                </div>
+            </div>
+            <div class="header-badge">МАДИ</div>
+        </header>
+
+        <div class="main-title">
+            <h2>Панель мониторинга</h2>
+            <p>Загрузка маршрутов • статистика • аналитика</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Всего пассажиров в день</span>
+                <span class="kpi-value">{{ total_passengers }}</span>
+                <span class="kpi-sub">человек</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Средняя загрузка</span>
+                <span class="kpi-value">{{ avg_load }}%</span>
+                <span class="kpi-sub">по всем маршрутам</span>
+            </div>
+            <div class="kpi-card good">
+                <span class="kpi-label">Хорошее состояние</span>
+                <span class="kpi-value">{{ good_count }}</span>
+                <span class="kpi-sub">маршрутов</span>
+            </div>
+            <div class="kpi-card warning">
+                <span class="kpi-label">Требует внимания</span>
+                <span class="kpi-value">{{ warning_count }}</span>
+                <span class="kpi-sub">маршрутов</span>
+            </div>
+            <div class="kpi-card critical">
+                <span class="kpi-label">Критическое</span>
+                <span class="kpi-value">{{ critical_count }}</span>
+                <span class="kpi-sub">маршрутов</span>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-card">
+                <h3>Пассажиропоток по маршрутам</h3>
+                <canvas id="passengersChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Загрузка маршрутов (%)</h3>
+                <canvas id="loadChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Реестр маршрутов</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Маршрут</th>
+                        <th>Название</th>
+                        <th>Пассажиров/день</th>
+                        <th>Загрузка</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in routes %}
+                    <tr>
+                        <td><strong>{{ route[0] }}</strong></td>
+                        <td>{{ route[1] }}</td>
+                        <td>{{ route[2] }}</td>
+                        <td>{{ route[3] }}%</td>
+                        <td>
+                            {% if route[4] == 'critical' %}
+                            <span class="status critical">Критическое</span>
+                            {% elif route[4] == 'warning' %}
+                            <span class="status warning">Требует внимания</span>
+                            {% else %}
+                            <span class="status good">Хорошее</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 ГУП «Мосгортранс» • Модуль визуализации • Проект выполнен студентами МАДИ</p>
+        </footer>
+    </div>
+
+    <div id="chart-data"
+         data-labels='{{ routes | map(attribute=0) | list | tojson }}'
+         data-passengers='{{ routes | map(attribute=2) | list | tojson }}'
+         data-loads='{{ routes | map(attribute=3) | list | tojson }}'
+         style="display:none;"></div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
